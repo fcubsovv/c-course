@@ -1,5 +1,5 @@
 #include "h/tree_declaration.h"
-#include "h/r_w_tree.h"
+#include "h/io/r_w_tree.h"
 #include "h/game.h"
 
 const char * data_file = "test-data/clash-graph.txt";

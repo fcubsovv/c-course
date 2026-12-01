@@ -1,5 +1,5 @@
 #include "../h/game.h"
-#include "gameplay-helpers/game_messages_puts.cpp"
+#include "../h/gameplay_helpers/game_messages_puts.h"
 
 AKINATOR_ERRORS   PlayAkinatorGame (Node * TreeNode, GAME_TYPE mode) {
 
