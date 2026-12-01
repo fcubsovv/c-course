@@ -1,27 +1,20 @@
 #include "../h/akinator-modes.h"
 
-
 //__________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________
 
 AKINATOR_TREE_ERRORS AkinatorPuts (const char * description, GAME_TYPE mode) {
-    Font customFont = GetAkinatorFont();
     if (description == NULL) return null_ptr_to_line;
-    Vector2 qTextSize = MeasureTextEx(customFont, description, 26, 1);
-    Rectangle questionBox = { AKINATOR_BUTTON_RIGHT_POS, 50, AKINATOR_BUTTON_WIDTH, 100 };
+    if (mode == akinator_visual_game) {
+        Font customFont = GetAkinatorFont();
+        Vector2 qTextSize = MeasureTextEx(customFont, description, 26, 1);
+        Rectangle questionBox = { AKINATOR_BUTTON_RIGHT_POS, 50, AKINATOR_BUTTON_WIDTH, 100 };
+    }
     switch(mode) {
         case akinator_terminal_game:
             puts(description);
             return akinator_allright;
         case akinator_visual_game:
-            DrawRectangleRounded((Rectangle){ questionBox.x + 4, questionBox.y + 4, questionBox.width, questionBox.height }, 0.25f, 12, Fade(BLACK, 0.3f));
-            DrawRectangleRounded(questionBox, 0.25f, 12, akinator_parchmentBg);
-            DrawRectangleRoundedLinesEx(questionBox, 0.25f, 12, 3.0f, akinator_borderBrown);
-            DrawTextEx(
-                customFont,
-                description,
-                (Vector2){ questionBox.x + (questionBox.width - qTextSize.x) / 2, questionBox.y + (questionBox.height - qTextSize.y) / 2 },
-                26, 1, akinator_borderBrown
-            );
+            FrameSetText(description);
             return akinator_allright;
         default:
             return invalid_game_type;
@@ -30,14 +23,14 @@ AKINATOR_TREE_ERRORS AkinatorPuts (const char * description, GAME_TYPE mode) {
 }
 
 
-AKINATOR_TREE_ERRORS GetUserAnswer                  (char * line, GAME_TYPE mode) {
+AKINATOR_TREE_ERRORS GetUserAnswer                  (char * line, GAME_TYPE mode, INPUT_MODE input_mode) {
     if (mode == akinator_terminal_game) {
         scanf(" %127[^\n]", line);
         return akinator_allright;
     }
     else if (mode == akinator_visual_game) {
-        //idk
-        return akinator_allright;
+
+        return DrawAsk(input_mode, line, 128);
     }
 
     return invalid_game_type;
@@ -45,6 +38,12 @@ AKINATOR_TREE_ERRORS GetUserAnswer                  (char * line, GAME_TYPE mode
 
 //**************************************************************************************************************************************************************************************************************
 
+
+static int GetTreeDebt                              (Node * TreeNode) {
+    int depth = 0;
+    while (TreeNode->parent != NULL) { TreeNode = TreeNode->parent; depth++; }
+    return depth;
+}
 
 static Node * InnerSearchOfCharacter                (Node * TreeNode, char * character) {
     if (TreeNode->left == NULL && TreeNode->right == NULL) {
@@ -61,27 +60,6 @@ static Node * InnerSearchOfCharacter                (Node * TreeNode, char * cha
         return InnerSearchOfCharacter(TreeNode->left, character);
     }
     return NULL;
-}
-
-static int GetTreeDebt                              (Node * TreeNode) {
-    int depth = 0;
-    while (TreeNode->parent != NULL) { TreeNode = TreeNode->parent; depth++; }
-    return depth;
-}
-
-static AKINATOR_TREE_ERRORS GetNodeDescription      (Node * RootNode, Node * TreeNode, char * description) {
-    if (TreeNode == NULL) return null_ptr_to_node;
-    if (RootNode == TreeNode) return akinator_allright;
-
-    Node * Parent = TreeNode->parent;
-    if (Parent == NULL) return unexpected_behavior;
-
-
-    if (Parent->left == TreeNode) strcat(description, "NOT ");
-    strcat(description, Parent->message);
-    strcat(description, ", ");
-
-    return GetNodeDescription(RootNode, Parent, description);
 }
 
 static Node * FindCommonNode                        (Node * TreeNodeFirst, Node * TreeNodeSecond ) {
@@ -102,6 +80,21 @@ static Node * FindCommonNode                        (Node * TreeNodeFirst, Node 
         TreeNodeSecond = TreeNodeSecond->parent;
     }
     return TreeNodeFirst;
+}
+
+static AKINATOR_TREE_ERRORS GetNodeDescription      (Node * RootNode, Node * TreeNode, char * description) {
+    if (TreeNode == NULL) return null_ptr_to_node;
+    if (RootNode == TreeNode) return akinator_allright;
+
+    Node * Parent = TreeNode->parent;
+    if (Parent == NULL) return unexpected_behavior;
+
+
+    if (Parent->left == TreeNode) strcat(description, "NOT ");
+    strcat(description, Parent->message);
+    strcat(description, ", ");
+
+    return GetNodeDescription(RootNode, Parent, description);
 }
 
 static AKINATOR_TREE_ERRORS CompareNodesInner       (Node * TreeNodeFirst, Node * TreeNodeSecond, char * comparison_message_first, char * comparison_message_second) {
@@ -135,13 +128,14 @@ static AKINATOR_TREE_ERRORS CompareNodes            (Node * TreeNodeFirst, Node 
 static AKINATOR_TREE_ERRORS FindOutCharacterInner   (Node * TreeNode, char * line, Node ** found_node, GAME_TYPE mode) {
     if (TreeNode == NULL) return null_ptr_to_node;
 
-    AkinatorPuts(TreeNode->message, mode);
+
     if (TreeNode->left == NULL && TreeNode->right == NULL) {
         *found_node = TreeNode;
         return akinator_choose_mode;
     }
+    AkinatorPuts(TreeNode->message, mode);
 
-    GetUserAnswer(line, mode);
+    RETURN_IF_CLOSED(GetUserAnswer(line, mode, yes_no_question));
 
     if (strcmp(line, POSITIVE_ANS) == 0) {
         if (TreeNode->right) {
@@ -175,27 +169,38 @@ static AKINATOR_TREE_ERRORS FindOutCharacterInner   (Node * TreeNode, char * lin
 
 AKINATOR_TREE_ERRORS HandleDescribingCharacterMode  (Node * TreeNode, char * line, GAME_TYPE mode) {
     char * description = (char *) calloc (512, sizeof(char));
-    GetUserAnswer(line, mode);
+    AkinatorPuts("Как зовут вашего этого", mode);
+    RETURN_IF_CLOSED(GetUserAnswer(line, mode, insert_test));
     Node * CurNode  = {};
     CurNode = InnerSearchOfCharacter(TreeNode, line);
+    if (CurNode == NULL) {
+        AkinatorPuts("Я не нашла персонажа!", mode);
+        GetUserAnswer(line, mode, continue_mode);
+        return cannot_find_character;
+    };
     GetNodeDescription(TreeNode, CurNode, description);
     AkinatorPuts(description, mode);
+    RETURN_IF_CLOSED(GetUserAnswer(line, mode, continue_mode));
     return akinator_choose_mode;
 }
 
 AKINATOR_TREE_ERRORS HandleAddCharacterMode         (Node * TreeNode, char * line, GAME_TYPE mode) {
     Node * leaf_node = NULL;
     FindOutCharacterInner(TreeNode, line, &leaf_node, mode);
-    AkinatorPuts("is it correct?", mode);
-    GetUserAnswer(line, mode);
-    if(strcmp(line, NEGATIVE_ANS) == 0) {
+    char quess_message[512] =  {0};
+    strcat(quess_message, "Это ваш челик: ");
+    strcat(quess_message, leaf_node->message);
+    strcat(quess_message, "?");
+    AkinatorPuts(quess_message, mode);
+    RETURN_IF_CLOSED(GetUserAnswer(line, mode, yes_no_question));
 
-        AkinatorPuts("do you want to add your character?", mode);
-        GetUserAnswer(line, mode);
+    if(strcmp(line, NEGATIVE_ANS) == 0) {
+        AkinatorPuts("Вы хотите добавить своего персонажа?", mode);
+        RETURN_IF_CLOSED(GetUserAnswer(line, mode, yes_no_question));
         if ( strcmp(line, NEGATIVE_ANS) == 0) return akinator_allright;
         else if (strcmp(line, POSITIVE_ANS) == 0) {
-            AkinatorPuts("how feature for you character is true and for characher above is false", mode);
-            GetUserAnswer(line, mode);
+            AkinatorPuts("Какое качество верно для вашего персонажа и неверно для угаданного персонажа?", mode);
+            RETURN_IF_CLOSED(GetUserAnswer(line, mode, insert_test));
             Node * parent_node = leaf_node->parent;
                 if (parent_node != NULL && parent_node->left == leaf_node) {
 
@@ -208,8 +213,8 @@ AKINATOR_TREE_ERRORS HandleAddCharacterMode         (Node * TreeNode, char * lin
                     NewNode->identifier = HashString(NewNode->message);
                     NewNode->left = leaf_node;
 
-                    AkinatorPuts("what is the name of your character", mode);
-                    GetUserAnswer(line, mode);
+                    AkinatorPuts("Как зовут твоего фраерочка", mode);
+                    RETURN_IF_CLOSED(GetUserAnswer(line, mode, insert_test));
                     Node * NewCharNode = (Node *)calloc(1, sizeof(Node));
 
                     snprintf( NewCharNode->message, sizeof( NewCharNode->message), "%s", line);
@@ -225,8 +230,8 @@ AKINATOR_TREE_ERRORS HandleAddCharacterMode         (Node * TreeNode, char * lin
                     snprintf( NewNode->message, sizeof( NewNode->message), "%s", line);
                     NewNode->identifier = HashString(NewNode->message);
                     NewNode->left = leaf_node;
-                    AkinatorPuts("what is the name of your character", mode);
-                    GetUserAnswer(line, mode);
+                    AkinatorPuts("Как зовут твоего фраерочка", mode);
+                    RETURN_IF_CLOSED(GetUserAnswer(line, mode, insert_test));
                     Node * NewCharNode = (Node *)calloc(1, sizeof(Node));
 
                     snprintf( NewCharNode->message, sizeof( NewCharNode->message), "%s", line);
@@ -242,8 +247,8 @@ AKINATOR_TREE_ERRORS HandleAddCharacterMode         (Node * TreeNode, char * lin
                     snprintf( NewNode->message, sizeof( NewNode->message), "%s", line);
                     NewNode->identifier = HashString(NewNode->message);
                     NewNode->left = leaf_node;
-                    AkinatorPuts("what is the name of your character", mode);
-                    GetUserAnswer(line, mode);
+                    AkinatorPuts("Как зовут твоего фраерочка", mode);
+                    RETURN_IF_CLOSED(GetUserAnswer(line, mode, insert_test));
                     Node * NewCharNode = (Node *)calloc(1, sizeof(Node));
 
                     snprintf( NewCharNode->message, sizeof( NewCharNode->message), "%s", line);
@@ -254,7 +259,7 @@ AKINATOR_TREE_ERRORS HandleAddCharacterMode         (Node * TreeNode, char * lin
 
                 }
         } else {
-            AkinatorPuts("invalid answer", mode);
+            AkinatorPuts("хуйню пишешь сорян", mode);
             return akinator_allright;
         }
 
@@ -265,26 +270,36 @@ AKINATOR_TREE_ERRORS HandleAddCharacterMode         (Node * TreeNode, char * lin
 
 AKINATOR_TREE_ERRORS HandleCompareCharactersMode    (Node * TreeNode, char * line, GAME_TYPE mode) {
 
-    AkinatorPuts("what is the name of the first character", mode);
+    AkinatorPuts("Как зовут первого типа", mode);
 
-    GetUserAnswer(line, mode);
+    RETURN_IF_CLOSED(GetUserAnswer(line, mode, insert_test));
 
-    Node * CurNode1 = (Node *)calloc(1, sizeof(Node));
+    Node * CurNode1 = {};
     CurNode1 = InnerSearchOfCharacter(TreeNode, line);
-    if (CurNode1 == NULL) return null_ptr_to_node;
+    if (CurNode1 == NULL) {
+        AkinatorPuts("Не нашли фраера", mode);
+        RETURN_IF_CLOSED(GetUserAnswer(line, mode, continue_mode));
+        return null_ptr_to_node;
 
-    AkinatorPuts("what is the name of the second character", mode);
+        };
 
-    GetUserAnswer(line, mode);
+    AkinatorPuts("А второго как зовут", mode);
 
-    Node * CurNode2 = (Node *)calloc(1, sizeof(Node));
+    RETURN_IF_CLOSED(GetUserAnswer(line, mode, insert_test));
+
+    Node * CurNode2 = {};
     CurNode2 = InnerSearchOfCharacter(TreeNode, line);
 
-    if (CurNode2 == NULL) return null_ptr_to_node;
+    if (CurNode2 == NULL){
+        AkinatorPuts("Не нашли фраера", mode);
+        RETURN_IF_CLOSED(GetUserAnswer(line, mode, continue_mode));
+        return null_ptr_to_node;
+    };
 
     CompareNodes(CurNode1, CurNode2, line);
 
     AkinatorPuts(line, mode);
+    RETURN_IF_CLOSED(GetUserAnswer(line, mode, continue_mode));
 
     return akinator_choose_mode;
 }
@@ -294,9 +309,8 @@ AKINATOR_TREE_ERRORS HandleCompareCharactersMode    (Node * TreeNode, char * lin
 AKINATOR_TREE_ERRORS HandleGameModes                (Node * TreeNode, AKINATOR_TREE_ERRORS MODE, GAME_TYPE mode) {
 
     char * answer = (char *) calloc (512, sizeof(char));
-    AKINATOR_MODES_HANDLERS[MODE-1].handler(TreeNode, answer, mode);
+    AKINATOR_TREE_ERRORS error = AKINATOR_MODES_HANDLERS[MODE-1].handler(TreeNode, answer, mode);
 
     free(answer);
-
-    return akinator_allright;
+    return error == akinator_window_closed ? error : akinator_allright;
 }

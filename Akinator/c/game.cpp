@@ -1,8 +1,5 @@
 #include "../h/game.h"
 
-#define SCREEN_WIDTH 1000
-#define SCREEN_HEIGHT 600
-
 #define PUTS_GAME_HEADER    puts("****************************************************");\
                             puts("*******************AKINATOR GAME!*******************"); \
                             puts("****************************************************");
@@ -22,15 +19,13 @@
                             puts("---> [character name] Character name");
 
 
-
-
 AKINATOR_TREE_ERRORS PutsAkinatorChooseMode (GAME_TYPE mode) {
     switch(mode) {
         case akinator_terminal_game:
             PUTS_CHOOSE_MODE
             return akinator_allright;
         case akinator_visual_game:
-            AkinatorPuts("Выбери тип игры",mode);
+            AkinatorPuts("Выбери тип игры", mode);
             return akinator_allright;
         default:
             return invalid_game_type;
@@ -43,7 +38,6 @@ AKINATOR_TREE_ERRORS PutsAkinatorGameModes  (GAME_TYPE mode) {
             PUTS_GAME_MODES
             return akinator_allright;
         case akinator_visual_game:
-            //buttons for game modes
             return akinator_allright;
         default:
             return invalid_game_type;
@@ -70,10 +64,11 @@ AKINATOR_TREE_ERRORS PutsGameRules          (GAME_TYPE mode) {
             return akinator_allright;
         case akinator_visual_game:
             AkinatorPuts("Сейчас я расскажу тебе правила игры!", mode);
-            sleep(2);
-            AkinatorPuts("Выбирай Да - если утверждение про твоего героя, Нет - если нет!", mode);
-            sleep(2);
-            AkinatorPuts("Если нужно ввести имя вводи точно до регистра и пробела в конце!", mode);
+            RETURN_IF_CLOSED(GetUserAnswer("", mode, continue_mode));
+            AkinatorPuts("Выбирай Да - если утверждение\n про твоего героя, Нет - если нет!", mode);
+            RETURN_IF_CLOSED(GetUserAnswer("", mode, continue_mode));
+            AkinatorPuts("Если нужно ввести имя вводи точно\n до регистра и пробела в конце!", mode);
+            RETURN_IF_CLOSED(GetUserAnswer("", mode, continue_mode));
             return akinator_allright;
         default:
             return invalid_game_type;
@@ -105,44 +100,50 @@ AKINATOR_TREE_ERRORS InitAkinatorWindow() {
 };
 
 
-AKINATOR_TREE_ERRORS PlayAkinatorGameTerminal (Node * TreeNode, GAME_TYPE mode) {
+AKINATOR_TREE_ERRORS   PlayAkinatorGame (Node * TreeNode, GAME_TYPE mode) {
 
     char * line = (char*)calloc(256, sizeof(char));
     if (line == NULL) return error_allocating_memory;
 
     if (mode > akinator_visual_game || mode < akinator_terminal_game) return invalid_game_type;
-    InitAkinatorWindow();
+
+    if (mode == akinator_visual_game) {
+        AKINATOR_TREE_ERRORS error = FrameInit();
+        if (error < 0) return error;
+    }
+
     PutsGameHeader(mode);
-    PutsAkinatorGameModes(mode);
-    PutsGameRules(mode);
+    AKINATOR_TREE_ERRORS state = PutsGameRules(mode);
+    if (state >= 0) state = akinator_choose_mode;
 
-    AKINATOR_TREE_ERRORS state = akinator_choose_mode;
+     while (state != akinator_end && state >= 0) {
+        AKINATOR_TREE_ERRORS err;
 
-    while(state != akinator_end && state >= 0 && (mode == akinator_visual_game ? !WindowShouldClose() : 1)) {
-        switch(state) {
-            case akinator_choose_mode:
-                PutsAkinatorChooseMode(mode);
-                PutsAkinatorGameModes(mode);
-                GetUserAnswer(line, mode);
-                if (strcmp("1", line) == 0){ state = akinator_findout_add_character; break;}
-                else if (strcmp("2", line) == 0){ state = akinator_describe_character; break;}
-                else if (strcmp("3", line) == 0){ state = akinator_compare_character; break;}
-                else if (strcmp("4", line) == 0){ state = akinator_end; break;}
-                else AkinatorPuts("invalid mode", mode); state = akinator_choose_mode;
-            default:
-                AKINATOR_TREE_ERRORS substate = HandleGameModes(TreeNode, state, mode);
-                AkinatorPuts("CONTINUE?", mode);
-                GetUserAnswer(line, mode);
-                if (strcmp(line, POSITIVE_ANS) == 0) {continue;}
-                else if (strcmp(line, NEGATIVE_ANS) == 0) {state = substate;}
-                else {
-                    AkinatorPuts("invalid input", mode);
-                    state = substate;
-                }
+        if (state == akinator_choose_mode) {
+            PutsAkinatorChooseMode(mode);
+            PutsAkinatorGameModes(mode);
+            err = GetUserAnswer(line, mode, show_menu);
+            if (err < 0) { state = err; break; }
+
+            if      (strcmp("1", line) == 0) state = akinator_findout_add_character;
+            else if (strcmp("2", line) == 0) state = akinator_describe_character;
+            else if (strcmp("3", line) == 0) state = akinator_compare_character;
+            else if (strcmp("4", line) == 0) state = akinator_end;
+            else    AkinatorPuts("invalid mode", mode);
+            continue;
         }
 
+        err = HandleGameModes(TreeNode, state, mode);
+        if (err < 0) { state = err; break; }
+
+        if (strcmp(line, POSITIVE_ANS) != 0) state = akinator_choose_mode;
     }
+
     PutsGameEnd(mode);
+    if (mode == akinator_visual_game) {
+        if (!FrameClose()) DrawWait(1.5f);
+        FrameShutdown();
+    }
     return state;
 
 };

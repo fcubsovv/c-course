@@ -18,5 +18,4 @@ AKINATOR_TREE_ERRORS DisplayAkinatorErrorInner(AKINATOR_TREE_ERRORS error_code, 
     DisplayAkinatorErrorInner((error_code), __FILE__, __LINE__, __func__)
 
 
-
 #endif

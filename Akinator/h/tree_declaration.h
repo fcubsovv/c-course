@@ -2,6 +2,9 @@
 #define TREE_DECLARATION
 #include <stdint.h>
 
+#define POSITIVE_ANS "+"
+#define NEGATIVE_ANS "-"
+
 struct Node {
 
     char message[256];
@@ -29,6 +32,8 @@ enum AKINATOR_TREE_ERRORS {
     invalid_game_type           = -6,
     error_allocating_memory     = -7,
     akinator_window_closed      = -8,
+    invalid_input_type          = -9,
+    cannot_find_character       = -10,
 };
 
 

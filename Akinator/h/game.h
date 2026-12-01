@@ -5,9 +5,8 @@
 #include <cstring>
 #include <stdio.h>
 #include <unistd.h>
-
 #include "akinator-modes.h"
 
-AKINATOR_TREE_ERRORS PlayAkinatorGameTerminal (Node * TreeNode, GAME_TYPE mode);
+AKINATOR_TREE_ERRORS   PlayAkinatorGame (Node * TreeNode, GAME_TYPE mode);
 
 #endif

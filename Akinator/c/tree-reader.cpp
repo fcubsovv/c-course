@@ -1,7 +1,7 @@
 #include "../h/tree-reader.h"
 
 
-AKINATOR_TREE_ERRORS ReadNode(Node * TreeNode, char ** str_ptr) {
+AKINATOR_TREE_ERRORS ReadNode           (Node * TreeNode, char ** str_ptr) {
     if (TreeNode == NULL) return null_ptr_to_node;
     int offset = 0;
     sscanf(*str_ptr, " (%256[^()]%n", TreeNode->message, &offset);
@@ -30,9 +30,7 @@ AKINATOR_TREE_ERRORS ReadNode(Node * TreeNode, char ** str_ptr) {
     return akinator_allright;
 }
 
-
-
-AKINATOR_TREE_ERRORS ReadTreeFromFile(const char * filename, Node * TreeNode) {
+AKINATOR_TREE_ERRORS ReadTreeFromFile   (const char * filename, Node * TreeNode) {
 
     FILE * file = fopen(filename, "r");
     if (file == NULL) return akinator_cannot_open_file;

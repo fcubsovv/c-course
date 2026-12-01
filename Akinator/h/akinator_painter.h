@@ -1,6 +1,12 @@
 #ifndef AKINATOR_PAINTER_
 #define AKINATOR_PAINTER_
+#include <cstddef>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include "raylib.h"
+#include "tree_declaration.h"
 
 #define AKINATOR_SCREEN_WIDTH 1000
 #define AKINATOR_SCREEN_HEIGHT 600
@@ -14,13 +20,52 @@
 const char * const akinator_bg_filename  = "bg.png";
 const char * const akinator_pic_filename = "akinator.png";
 
-const Color akinator_goldTop      = (Color){ 255, 223, 115, 255 };
-const Color akinator_goldBottom   = (Color){ 230, 150,  30, 255 };
-const Color akinator_hoverTop     = (Color){ 255, 240, 160, 255 };
-const Color akinator_hoverBottom  = (Color){ 245, 175,  50, 255 };
-const Color akinator_borderBrown  = (Color){  92,  50,  15, 255 };
-const Color akinator_parchmentBg  = (Color){ 255, 248, 225, 235 };
+static const Color borderBrown          = {  92,  50,  15, 255 };
+static const Color parchmentBg          = { 255, 248, 225, 235 };
+static const Color goldTop              = { 255, 223, 115, 255 };
+static const Color goldBottom           = { 230, 150,  30, 255 };
+static const Color hoverTop             = { 255, 240, 160, 255 };
+static const Color hoverBottom          = { 245, 175,  50, 255 };
 
-Font GetAkinatorFont();
+struct frame_params {
+    Font font;
+    Texture2D bg;
+    Texture2D akinator;
+    float akinator_x;
+    float akinator_alpha;
+    char akinator_text[1024];
+    int inited;
+    int closed;
+};
+
+struct LabelCode {
+    const char * label;
+    const char * code;
+};
+
+const LabelCode LABEL_CODES[4] = {
+    {"угадай или добавь",   "1"},
+    {"опиши",               "2"},
+    {"сравни",              "3"},
+    {"пака",                "4"},
+};
+
+enum INPUT_MODE {
+    yes_no_question     = 0,
+    insert_test         = 1,
+    show_menu           = 2,
+    continue_mode       = 3,
+};
+
+
+Font    GetAkinatorFont();
+int     FrameClose();
+
+AKINATOR_TREE_ERRORS DrawAsk        (INPUT_MODE input_mode, char * text, size_t nsymbols);
+AKINATOR_TREE_ERRORS DrawWait       (double seconds) ;
+AKINATOR_TREE_ERRORS FrameInit      ();
+AKINATOR_TREE_ERRORS FrameShutdown  ();
+AKINATOR_TREE_ERRORS FrameSetText   (const char * text);
+
 
 #endif

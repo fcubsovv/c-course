@@ -3,23 +3,9 @@
 #include <cstdio>
 #include <cstdlib>
 
-AKINATOR_TREE_ERRORS PrintTree (Node * TreeNode) {
+//**************************************************************************************************************************************************************************************************************
 
-    if (!TreeNode) return null_ptr_to_node;
-
-        puts(TreeNode->message);
-
-    if (TreeNode->left) {
-        PrintTree(TreeNode->left);
-    }
-    if (TreeNode->right) {
-        PrintTree(TreeNode->right);
-    }
-
-    return tree_allright;
-}
-
-static AKINATOR_TREE_ERRORS fPrintfNode(Node * TreeNode, FILE *fileopen) {
+static AKINATOR_TREE_ERRORS fPrintfNode (Node * TreeNode, FILE *fileopen) {
     if (TreeNode == NULL || fileopen == NULL) return null_ptr_to_node;
 
 
@@ -46,9 +32,25 @@ static AKINATOR_TREE_ERRORS fPrintfNode(Node * TreeNode, FILE *fileopen) {
 
     return tree_allright;
 }
+//**************************************************************************************************************************************************************************************************************
 
+AKINATOR_TREE_ERRORS PrintTree          (Node * TreeNode) {
 
-AKINATOR_TREE_ERRORS CreateTreeGraph (Node * TreeNode) {
+    if (!TreeNode) return null_ptr_to_node;
+
+        puts(TreeNode->message);
+
+    if (TreeNode->left) {
+        PrintTree(TreeNode->left);
+    }
+    if (TreeNode->right) {
+        PrintTree(TreeNode->right);
+    }
+
+    return tree_allright;
+}
+
+AKINATOR_TREE_ERRORS CreateTreeGraph    (Node * TreeNode) {
     if (TreeNode == NULL) return null_ptr_to_node;
     const char * message = TreeNode->message;
     FILE * fileopen = fopen("graph.dot", "w");

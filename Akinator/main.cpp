@@ -9,7 +9,7 @@ int main(void) {
 
     CreateTreeGraph (&TreeNode) ;
 
-    PlayAkinatorGameTerminal(&TreeNode, akinator_terminal_game);
+      PlayAkinatorGame(&TreeNode, akinator_visual_game);
 
     CreateTreeGraph (&TreeNode) ;
     return 0;
