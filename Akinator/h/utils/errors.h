@@ -1,6 +1,6 @@
-#ifndef AKINATOR_ERRORS
-#define AKINATOR_ERRORS
-#include "tree_declaration.h"
+#ifndef AKINATOR_ERRORS_FILE
+#define AKINATOR_ERRORS_FILE
+#include "../tree_declaration.h"
 #include <cstdio>
 
 const char * const AKINATOR_ERROR_MESSAGES[] = {
@@ -12,7 +12,7 @@ const char * const AKINATOR_ERROR_MESSAGES[] = {
 };
 
 
-AKINATOR_TREE_ERRORS DisplayAkinatorErrorInner(AKINATOR_TREE_ERRORS error_code, const char * file, int line, const char * func);
+AKINATOR_ERRORS DisplayAkinatorErrorInner(AKINATOR_ERRORS error_code, const char * file, int line, const char * func);
 
 #define DisplayAkinatorError(error_code) \
     DisplayAkinatorErrorInner((error_code), __FILE__, __LINE__, __func__)

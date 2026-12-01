@@ -1,11 +1,11 @@
-#include "../h/tree-dumpers.h"
+#include "../../h/io/tree-dumpers.h"
 #include <cstddef>
 #include <cstdio>
 #include <cstdlib>
 
 //**************************************************************************************************************************************************************************************************************
 
-static AKINATOR_TREE_ERRORS fPrintfNode (Node * TreeNode, FILE *fileopen) {
+static AKINATOR_ERRORS fPrintfNode (Node * TreeNode, FILE *fileopen) {
     if (TreeNode == NULL || fileopen == NULL) return null_ptr_to_node;
 
 
@@ -32,9 +32,10 @@ static AKINATOR_TREE_ERRORS fPrintfNode (Node * TreeNode, FILE *fileopen) {
 
     return tree_allright;
 }
+
 //**************************************************************************************************************************************************************************************************************
 
-AKINATOR_TREE_ERRORS PrintTree          (Node * TreeNode) {
+AKINATOR_ERRORS PrintTree          (Node * TreeNode) {
 
     if (!TreeNode) return null_ptr_to_node;
 
@@ -50,7 +51,7 @@ AKINATOR_TREE_ERRORS PrintTree          (Node * TreeNode) {
     return tree_allright;
 }
 
-AKINATOR_TREE_ERRORS CreateTreeGraph    (Node * TreeNode) {
+AKINATOR_ERRORS CreateTreeGraph    (Node * TreeNode) {
     if (TreeNode == NULL) return null_ptr_to_node;
     const char * message = TreeNode->message;
     FILE * fileopen = fopen("graph.dot", "w");

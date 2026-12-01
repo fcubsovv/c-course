@@ -1,6 +1,6 @@
-#include "../h/errors.h"
+#include "../../h/utils/errors.h"
 
-AKINATOR_TREE_ERRORS DisplayAkinatorErrorInner(AKINATOR_TREE_ERRORS error_code, const char * file, int line, const char * func) {
+AKINATOR_ERRORS DisplayAkinatorErrorInner(AKINATOR_ERRORS error_code, const char * file, int line, const char * func) {
 
     if (error_code >=0 ) return akinator_allright;
 

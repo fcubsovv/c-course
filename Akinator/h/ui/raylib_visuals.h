@@ -6,7 +6,7 @@
 #include <cstdlib>
 #include <cstring>
 #include "raylib.h"
-#include "tree_declaration.h"
+#include "../tree_declaration.h"
 
 #define AKINATOR_SCREEN_WIDTH 1000
 #define AKINATOR_SCREEN_HEIGHT 600
@@ -17,8 +17,8 @@
 #define AKINATOR_BUTTON_UP_POS 180.0f
 #define AKINATOR_BUTTON_SPACE 85.0f
 
-const char * const akinator_bg_filename  = "bg.png";
-const char * const akinator_pic_filename = "akinator.png";
+const char * const akinator_bg_filename  = "assets/bg.png";
+const char * const akinator_pic_filename = "assets/akinator.png";
 
 static const Color borderBrown          = {  92,  50,  15, 255 };
 static const Color parchmentBg          = { 255, 248, 225, 235 };
@@ -61,11 +61,12 @@ enum INPUT_MODE {
 Font    GetAkinatorFont();
 int     FrameClose();
 
-AKINATOR_TREE_ERRORS DrawAsk        (INPUT_MODE input_mode, char * text, size_t nsymbols);
-AKINATOR_TREE_ERRORS DrawWait       (double seconds) ;
-AKINATOR_TREE_ERRORS FrameInit      ();
-AKINATOR_TREE_ERRORS FrameShutdown  ();
-AKINATOR_TREE_ERRORS FrameSetText   (const char * text);
+AKINATOR_ERRORS DrawAsk        (INPUT_MODE input_mode, char * text, size_t nsymbols);
+AKINATOR_ERRORS DrawWait       (double seconds) ;
+AKINATOR_ERRORS FrameInit      ();
+AKINATOR_ERRORS FrameShutdown  ();
+AKINATOR_ERRORS FrameSetText   (const char * text);
+AKINATOR_ERRORS InitAkinatorWindow();
 
 
 #endif

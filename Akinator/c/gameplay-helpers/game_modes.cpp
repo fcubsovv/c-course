@@ -1,8 +1,8 @@
-#include "../h/akinator-modes.h"
+#include "../../h/gameplay_helpers/game_modes.h"
 
 //__________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________
 
-AKINATOR_TREE_ERRORS AkinatorPuts (const char * description, GAME_TYPE mode) {
+AKINATOR_ERRORS AkinatorPuts (const char * description, GAME_TYPE mode) {
     if (description == NULL) return null_ptr_to_line;
     if (mode == akinator_visual_game) {
         Font customFont = GetAkinatorFont();
@@ -23,7 +23,7 @@ AKINATOR_TREE_ERRORS AkinatorPuts (const char * description, GAME_TYPE mode) {
 }
 
 
-AKINATOR_TREE_ERRORS GetUserAnswer                  (char * line, GAME_TYPE mode, INPUT_MODE input_mode) {
+AKINATOR_ERRORS GetUserAnswer                  (char * line, GAME_TYPE mode, INPUT_MODE input_mode) {
     if (mode == akinator_terminal_game) {
         scanf(" %127[^\n]", line);
         return akinator_allright;
@@ -82,7 +82,7 @@ static Node * FindCommonNode                        (Node * TreeNodeFirst, Node 
     return TreeNodeFirst;
 }
 
-static AKINATOR_TREE_ERRORS GetNodeDescription      (Node * RootNode, Node * TreeNode, char * description) {
+static AKINATOR_ERRORS GetNodeDescription      (Node * RootNode, Node * TreeNode, char * description) {
     if (TreeNode == NULL) return null_ptr_to_node;
     if (RootNode == TreeNode) return akinator_allright;
 
@@ -97,7 +97,7 @@ static AKINATOR_TREE_ERRORS GetNodeDescription      (Node * RootNode, Node * Tre
     return GetNodeDescription(RootNode, Parent, description);
 }
 
-static AKINATOR_TREE_ERRORS CompareNodesInner       (Node * TreeNodeFirst, Node * TreeNodeSecond, char * comparison_message_first, char * comparison_message_second) {
+static AKINATOR_ERRORS CompareNodesInner       (Node * TreeNodeFirst, Node * TreeNodeSecond, char * comparison_message_first, char * comparison_message_second) {
 
     Node * CommonNode = FindCommonNode(TreeNodeFirst, TreeNodeSecond);
     GetNodeDescription(CommonNode, TreeNodeFirst, comparison_message_first);
@@ -107,7 +107,7 @@ static AKINATOR_TREE_ERRORS CompareNodesInner       (Node * TreeNodeFirst, Node 
     return akinator_allright;
 }
 
-static AKINATOR_TREE_ERRORS CompareNodes            (Node * TreeNodeFirst, Node * TreeNodeSecond, char * comparison_message) {
+static AKINATOR_ERRORS CompareNodes            (Node * TreeNodeFirst, Node * TreeNodeSecond, char * comparison_message) {
 
     char * comparison_message_first = (char *)calloc(256, sizeof(char));
     char * comparison_message_second = (char *)calloc(256, sizeof(char));
@@ -125,7 +125,7 @@ static AKINATOR_TREE_ERRORS CompareNodes            (Node * TreeNodeFirst, Node 
     return akinator_allright;
 }
 
-static AKINATOR_TREE_ERRORS FindOutCharacterInner   (Node * TreeNode, char * line, Node ** found_node, GAME_TYPE mode) {
+static AKINATOR_ERRORS FindOutCharacterInner   (Node * TreeNode, char * line, Node ** found_node, GAME_TYPE mode) {
     if (TreeNode == NULL) return null_ptr_to_node;
 
 
@@ -167,7 +167,7 @@ static AKINATOR_TREE_ERRORS FindOutCharacterInner   (Node * TreeNode, char * lin
 //*************************************************************************************************************************************************************************************************************************************
 
 
-AKINATOR_TREE_ERRORS HandleDescribingCharacterMode  (Node * TreeNode, char * line, GAME_TYPE mode) {
+AKINATOR_ERRORS HandleDescribingCharacterMode  (Node * TreeNode, char * line, GAME_TYPE mode) {
     char * description = (char *) calloc (512, sizeof(char));
     AkinatorPuts("Как зовут вашего этого", mode);
     RETURN_IF_CLOSED(GetUserAnswer(line, mode, insert_test));
@@ -184,7 +184,7 @@ AKINATOR_TREE_ERRORS HandleDescribingCharacterMode  (Node * TreeNode, char * lin
     return akinator_choose_mode;
 }
 
-AKINATOR_TREE_ERRORS HandleAddCharacterMode         (Node * TreeNode, char * line, GAME_TYPE mode) {
+AKINATOR_ERRORS HandleAddCharacterMode         (Node * TreeNode, char * line, GAME_TYPE mode) {
     Node * leaf_node = NULL;
     FindOutCharacterInner(TreeNode, line, &leaf_node, mode);
     char quess_message[512] =  {0};
@@ -268,7 +268,7 @@ AKINATOR_TREE_ERRORS HandleAddCharacterMode         (Node * TreeNode, char * lin
     return akinator_choose_mode;
 }
 
-AKINATOR_TREE_ERRORS HandleCompareCharactersMode    (Node * TreeNode, char * line, GAME_TYPE mode) {
+AKINATOR_ERRORS HandleCompareCharactersMode    (Node * TreeNode, char * line, GAME_TYPE mode) {
 
     AkinatorPuts("Как зовут первого типа", mode);
 
@@ -306,10 +306,10 @@ AKINATOR_TREE_ERRORS HandleCompareCharactersMode    (Node * TreeNode, char * lin
 
 //________________________________________________________________________________________________________________________________________________________________________________________________________________________
 
-AKINATOR_TREE_ERRORS HandleGameModes                (Node * TreeNode, AKINATOR_TREE_ERRORS MODE, GAME_TYPE mode) {
+AKINATOR_ERRORS HandleGameModes                (Node * TreeNode, AKINATOR_ERRORS MODE, GAME_TYPE mode) {
 
     char * answer = (char *) calloc (512, sizeof(char));
-    AKINATOR_TREE_ERRORS error = AKINATOR_MODES_HANDLERS[MODE-1].handler(TreeNode, answer, mode);
+    AKINATOR_ERRORS error = AKINATOR_MODES_HANDLERS[MODE-1].handler(TreeNode, answer, mode);
 
     free(answer);
     return error == akinator_window_closed ? error : akinator_allright;

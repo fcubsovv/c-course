@@ -1,4 +1,4 @@
-#include "../h/akinator_painter.h"
+#include "../../h/ui/raylib_visuals.h"
 
 //------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -94,7 +94,7 @@ static bool      DrawTextInput      (Rectangle field, char * out, size_t capacit
     DrawRectangleRounded(field, 0.3f, 12, parchmentBg);
     DrawRectangleRoundedLinesEx(field, 0.3f, 12, 3.0f, borderBrown);
     char * shown = (char *)calloc(capacity+2, sizeof(char));
-    snprintf(shown, sizeof shown, "%s", out);
+    snprintf(shown, capacity+2, "%s", out);
     DrawTextEx(FRAME.font, shown, Vector2{field.x + 15, field.y + 12}, 28, 1, borderBrown);
 
     bool ok = DrawButton(Rectangle{field.x, field.y + 75, field.width, 65}, "OK");
@@ -116,7 +116,7 @@ Font GetAkinatorFont() {
     for (int i = 32; i <= 126; i++) codepoints[count++] = i;
     for (int i = 1024; i <= 1105; i++) codepoints[count++] = i;
 
-    Font customFont = LoadFontEx("font.ttf", 36, codepoints, count);
+    Font customFont = LoadFontEx("assets/font.ttf", 36, codepoints, count);
     SetTextureFilter(customFont.texture, TEXTURE_FILTER_BILINEAR);
     return customFont;
 }
@@ -127,7 +127,7 @@ int FrameClose() {
 
 //________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________
 
-AKINATOR_TREE_ERRORS FrameInit                                                    () {
+AKINATOR_ERRORS FrameInit                                                    () {
     if (FRAME.inited) return akinator_allright;
 
     InitWindow(AKINATOR_SCREEN_WIDTH, AKINATOR_SCREEN_HEIGHT, "gamaj u akinatara");
@@ -144,7 +144,7 @@ AKINATOR_TREE_ERRORS FrameInit                                                  
     return akinator_allright;
 }
 
-AKINATOR_TREE_ERRORS FrameShutdown                                                () {
+AKINATOR_ERRORS FrameShutdown                                                () {
     if (FRAME.inited == 0) return akinator_allright;
     UnloadFont(FRAME.font);
     UnloadTexture(FRAME.bg);
@@ -154,12 +154,22 @@ AKINATOR_TREE_ERRORS FrameShutdown                                              
     return akinator_allright;
 }
 
-AKINATOR_TREE_ERRORS FrameSetText                                (const char * text) {
+AKINATOR_ERRORS FrameSetText                                (const char * text) {
     snprintf(FRAME.akinator_text, sizeof(FRAME.akinator_text), "%s", text);
     return akinator_allright;
 }
 
-AKINATOR_TREE_ERRORS DrawAsk   (INPUT_MODE input_mode, char * text, size_t nsymbols) {
+AKINATOR_ERRORS InitAkinatorWindow() {
+    InitWindow(AKINATOR_SCREEN_WIDTH, AKINATOR_SCREEN_HEIGHT, "Akinator Game");
+    SetTargetFPS(60);
+
+    Texture2D bgTexture = LoadTexture(akinator_bg_filename);
+    Texture2D akinatorTexture = LoadTexture(akinator_pic_filename);
+
+    return akinator_allright;
+};
+
+AKINATOR_ERRORS DrawAsk   (INPUT_MODE input_mode, char * text, size_t nsymbols) {
     while(1) {
         if (WindowShouldClose()) {
             FRAME.closed = 1;
@@ -203,7 +213,7 @@ AKINATOR_TREE_ERRORS DrawAsk   (INPUT_MODE input_mode, char * text, size_t nsymb
     return akinator_allright;
 }
 
-AKINATOR_TREE_ERRORS DrawWait                                       (double seconds) {
+AKINATOR_ERRORS DrawWait                                       (double seconds) {
    double end = GetTime() + seconds;
     while (GetTime() < end) {
         if (WindowShouldClose()) {
