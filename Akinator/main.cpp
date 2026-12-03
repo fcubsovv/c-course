@@ -11,7 +11,7 @@ int main(void) {
 
     CreateTreeGraph (&TreeNode) ;
 
-      PlayAkinatorGame(&TreeNode, akinator_visual_game);
+    PlayAkinatorGame(&TreeNode, akinator_visual_game);
 
     CreateTreeGraph (&TreeNode) ;
     WriteTreeToFile(data_file, &TreeNode);

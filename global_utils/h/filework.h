@@ -14,8 +14,8 @@ struct buffer_struct {
 
 buffer_struct ReadFromFileToBuffer(const char * file_name);
 
-
-
+// uint64_t HashString(const char *str) ;
+//
 
 
 #endif
