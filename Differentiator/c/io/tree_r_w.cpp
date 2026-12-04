@@ -1,108 +1,101 @@
 #include "../../h/io/tree_r_w.h"
-#include <stdexcept>
 
 
 
-static NODE_TYPE GetOperationType (const char * line) {
+static OPERATION_TYPES GetOperation (const char * line) {
 
-    if (line == NULL) return unexpected_res;
+    if (line == NULL) return UNKNOWN;
 
     if (strcmp(line, "+") == 0) {
-        return operation_add;
+        return ADD;
     }
     else if (strcmp(line, "-") == 0) {
-        return operation_sub;
+        return SUB;
     }
     else if (strcmp(line, "*") == 0) {
-        return operation_mul;
+        return MUL;
     }
     else if (strcmp(line, "/") == 0) {
-        return operation_div;
+        return DIV;
     }
     else if (strcmp(line, "^") == 0) {
-        return operation_power;
+        return POW;
     }
     else if (strcmp(line, "-") == 0) {
-        return operation_sub;
+        return SUB;
     }
 
-    return  unexpected_res;
+    return  UNKNOWN;
 }
 
 //*******************************************************************************************************************************************************************************************************************************************************************
 
-static DIFFERENTIATOR_ERRORS ReadNode           (diffnode_t * TreeNode, char ** str_ptr)               {
-    if (TreeNode == NULL) return diff_null_ptr_to_node;
-    int offset = 0;
-    char buffer[512] = {0};
-    sscanf(*str_ptr, " (%256[^()]%n", buffer, &offset);
-    TreeNode->identifier = HashString(buffer);
-    (*str_ptr)+=offset;
-    if ((**str_ptr) == ')') {
-        (*str_ptr)++;
-        return diff_allright;
+static DIFFERENTIATOR_ERRORS ReadNode           (node_t * Node, const char ** str_ptr)               {
+    if (Node) return diff_null_ptr_to_node;
+    if (**str_ptr == ')') str_ptr++; return diff_allright;
+    if (**str_ptr == '(') str_ptr++;
+
+    if (**str_ptr == '(') {
+        Node->left = (node_t *)calloc(1, sizeof(node_t));
+        ReadNode(Node->left, str_ptr);
     }
-    else {
-        TreeNode->left = (diffnode_t*)calloc(1, sizeof(diffnode_t));
-        TreeNode->left->parent = TreeNode;
+    char operation[64] = {};
+    int  offset = 0;
 
-        DIFFERENTIATOR_ERRORS err = ReadNode(TreeNode->left, str_ptr);
+    if (sscanf(*str_ptr, " %63[^()]%n", operation, &offset) != 1) return diff_syntax_error;
+    *str_ptr += offset;
 
-        TreeNode->right = (diffnode_t*)calloc(1, sizeof(diffnode_t));
-        TreeNode->right->parent = TreeNode;
-        err = ReadNode(TreeNode->right, str_ptr);
-
-        if ((**str_ptr) == ')') {
-            (*str_ptr)++;
-            return diff_allright;
-        }
-
+    if (Node->left!=NULL) {
+        Node->node_type = OP;
+        Node->node_val =  GetOperation(operation);
     }
+    if (**str_ptr == '(') {
+        Node->right = (node_t *)calloc(1, sizeof(node_t));
+        ReadNode(Node->left, str_ptr);
+    }
+    if (**str_ptr!=')') return diff_syntax_error;
+    (*str_ptr)++;
     return diff_allright;
+
 }
 
-static DIFFERENTIATOR_ERRORS WriteNode          (FILE * file, const diffnode_t * TreeNode)             {
 
-    DIFFERENTIATOR_ERRORS error = diff_allright;
-    if (file == NULL) return diff_cannot_open_file;
-    if (TreeNode == NULL) return diff_null_ptr_to_node;
-
-    fprintf(file, "(%s", TreeNode->message);
-
-    if (TreeNode->left == NULL && TreeNode->right == NULL) {
-        fprintf(file, ")");
-        return diff_allright;
-    }
-
-
-    error = WriteNode(file, TreeNode->left);
-    if (error != diff_allright) return error;
-
-    error = WriteNode(file, TreeNode->right);
-    if (error != diff_allright) return error;
-
-    return error;
+static DIFFERENTIATOR_ERRORS WriteNode          (FILE * file, const node_t * TreeNode)             {
+//
+//     DIFFERENTIATOR_ERRORS error = diff_allright;
+//     if (file == NULL) return diff_cannot_open_file;
+//     if (TreeNode == NULL) return diff_null_ptr_to_node;
+//
+//     fprintf(file, "(%s", TreeNode->message);
+//
+//     if (TreeNode->left == NULL && TreeNode->right == NULL) {
+//         fprintf(file, ")");
+//         return diff_allright;
+//     }
+//
+//
+//     error = WriteNode(file, TreeNode->left);
+//     if (error != diff_allright) return error;
+//
+//     error = WriteNode(file, TreeNode->right);
+//     if (error != diff_allright) return error;
+//
+//     return error;
 }
 
 //************************************************************************************************************************************************************************************************************************************************************************************************
 
-DIFFERENTIATOR_ERRORS        ReadTreeFromFile   (const char * filename, diffnode_t * TreeNode)         {
-
-    FILE * file = fopen(filename, "r");
-    if (file == NULL) return diff_cannot_open_file;
-    char * line = (char*)calloc(128,sizeof(char));
-    int offset = 0;
+DIFFERENTIATOR_ERRORS        ReadTreeFromFile   (const char * filename, node_t * TreeNode)         {
 
     buffer_struct buffer = ReadFromFileToBuffer(filename);
-    char * str_ptr = (char *)buffer.buffer;
-    int identifier = 0;
+    const char * str_ptr = (const char *)buffer.buffer;
     ReadNode(TreeNode, &str_ptr);
 
     return diff_allright;
 
 };
 
-DIFFERENTIATOR_ERRORS        WriteTreeToFile    (const char * filename, const diffnode_t * TreeNode)   {
+DIFFERENTIATOR_ERRORS        WriteTreeToFile    (const char * filename, const node_t * TreeNode)   {
     DIFFERENTIATOR_ERRORS error = diff_allright;
 
     if (filename == NULL) return diff_null_ptr_to_line;
